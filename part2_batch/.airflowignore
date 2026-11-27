@@ -1,0 +1,6 @@
+# Ці файли - Spark jobs і їх модулі, а не DAG: Airflow не має їх розбирати
+lake_config\.py
+lake_quality\.py
+landing_to_bronze\.py
+bronze_to_silver\.py
+silver_to_gold\.py

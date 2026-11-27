@@ -1,0 +1,25 @@
+# Airflow + Spark: щоб SparkSubmitOperator міг запускати spark-submit всередині контейнера.
+# Python 3.11 підтримують і Airflow 2.10, і pyspark 4.2 (потрібен Python 3.10+).
+FROM apache/airflow:2.10.5-python3.11
+
+USER root
+# Spark 4 працює в JVM і потребує Java 17+; procps (команда ps) потрібна скриптам spark-submit
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jre-headless procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -s "$(dirname "$(dirname "$(readlink -f "$(which java)")")")" /usr/lib/jvm/java-home
+ENV JAVA_HOME=/usr/lib/jvm/java-home
+
+USER airflow
+# Constraints-файл Airflow фіксує версії, сумісні з Airflow 2.10.5, і не дає pip оновити сам Airflow.
+# Рядок pyspark з нього прибираємо: ставимо pyspark 4.2.0 - ту саму версію, що в частині 1
+# (у constraints-файлі - 3.5.4; з 4.2.0 Airflow і провайдер Spark працюють, pip check без помилок).
+ARG CONSTRAINTS=https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt
+RUN curl -fsSL "${CONSTRAINTS}" | grep -v "^pyspark==" > /tmp/constraints.txt \
+    && pip install --no-cache-dir --constraint /tmp/constraints.txt \
+       "apache-airflow==2.10.5" \
+       apache-airflow-providers-apache-spark \
+       "pyspark==4.2.0" \
+       requests \
+    && pip check \
+    && rm /tmp/constraints.txt

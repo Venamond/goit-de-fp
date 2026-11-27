@@ -1,0 +1,14 @@
+# Секрети - у репозиторій іде лише .env.example
+.env
+
+# Згенеровані дані: data lake частини 2 та чекпоінти стріму частини 1
+data/
+checkpoints/
+
+# Python / IDE
+__pycache__/
+.venv/
+.idea/
+
+# macOS
+.DS_Store
